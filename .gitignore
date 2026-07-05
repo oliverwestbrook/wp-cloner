@@ -1,0 +1,11 @@
+# Build artifacts live outside the plugin source.
+/output/
+*.wpcl
+*.zip
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

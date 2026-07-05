@@ -1,0 +1,37 @@
+.wpcl-wrap .wpcl-intro {
+	max-width: 640px;
+	font-size: 14px;
+}
+
+.wpcl-wrap .wpcl-table {
+	margin: 8px 0 24px;
+	max-width: 900px;
+}
+
+.wpcl-wrap .wpcl-table .wpcl-path {
+	color: #646970;
+	font-size: 12px;
+	word-break: break-all;
+}
+
+.wpcl-wrap .wpcl-table .wpcl-size {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.wpcl-wrap .wpcl-empty {
+	color: #646970;
+	font-style: italic;
+}
+
+.wpcl-wrap .wpcl-note {
+	max-width: 640px;
+}
+
+.wpcl-wrap .wpcl-token {
+	display: inline-block;
+	padding: 4px 8px;
+	background: #f0f0f1;
+	border-radius: 4px;
+	user-select: all;
+}
