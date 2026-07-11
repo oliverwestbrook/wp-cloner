@@ -3,7 +3,7 @@
  * Plugin Name:       WP Cloner
  * Plugin URI:        https://github.com/oliverwestbrook/wp-cloner
  * Description:        Clone entire WordPress site (files + db) to another domain or for backup/restore
- * Version:           1.0.0
+ * Version:           1.0.36
  * Requires at least: 5.6
  * Requires PHP:      7.2
  * Author:            Oliver Westbrook

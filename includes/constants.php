@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPCL_STANDALONE' ) ) {
 }
 
 if ( ! defined( 'WPCL_VERSION' ) ) {
-	define( 'WPCL_VERSION', '1.0.0' );
+	define( 'WPCL_VERSION', '1.0.36' );
 }
 
 // Bumped when the on-disk .wpcl structure changes in an incompatible way.
@@ -16,7 +16,7 @@ if ( ! defined( 'WPCL_FORMAT_VERSION' ) ) {
 	define( 'WPCL_FORMAT_VERSION', 1 );
 }
 
-// Written into the SQL dump in place of the source host, swapped back on import.
+// Legacy placeholder for the source host in older archives.
 if ( ! defined( 'WPCL_PLACEHOLDER' ) ) {
 	define( 'WPCL_PLACEHOLDER', '{{WPCL_DOMAIN}}' );
 }
