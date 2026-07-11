@@ -91,6 +91,10 @@ class WPCL_Importer {
 			$state['tolerate_next'] = true;
 		}
 
+		if ( 'done' !== $state['phase'] ) {
+			$this->write_maintenance();
+		}
+
 		$deadline = microtime( true ) + self::STEP_SECONDS;
 		if ( 'sql' === $state['phase'] ) {
 			$this->step_sql( $dir, $state, $deadline );
@@ -764,6 +768,7 @@ class WPCL_Importer {
 
 	private function engage_lock( $import_path ) {
 		@file_put_contents( $this->lock_file(), (string) $import_path );
+		$this->write_maintenance();
 		$mu = WP_CONTENT_DIR . '/mu-plugins';
 		if ( ! is_dir( $mu ) && ! @mkdir( $mu, 0755, true ) && ! is_dir( $mu ) ) {
 			return;
@@ -774,6 +779,37 @@ class WPCL_Importer {
 	private function release_lock() {
 		@unlink( $this->lock_file() );
 		@unlink( $this->mu_plugin_file() );
+		@unlink( ABSPATH . '.maintenance' );
+		@unlink( WP_CONTENT_DIR . '/maintenance.php' );
+	}
+
+	// WordPress checks .maintenance before its "is installed" test, so this keeps
+	// a maintenance/redirect page up while wp_options is being rebuilt (otherwise
+	// a mid-import request shows the install wizard). Refreshed each step; the
+	// timestamp auto-expires after 10 minutes if a run is abandoned.
+	private function write_maintenance() {
+		@file_put_contents( ABSPATH . '.maintenance', '<?php $upgrading = ' . time() . ';' );
+		@file_put_contents( WP_CONTENT_DIR . '/maintenance.php', $this->maintenance_source() );
+	}
+
+	private function maintenance_source() {
+		return <<<'PHP'
+<?php
+/* WP Cloner: shown while an import rebuilds this site; redirects to the import page. Auto-removed. */
+$wpcl_lock   = WP_CONTENT_DIR . '/wp-cloner-import-tmp/.lock';
+$wpcl_path   = is_readable( $wpcl_lock ) ? trim( (string) file_get_contents( $wpcl_lock ) ) : '';
+$wpcl_scheme = ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) ? 'https' : 'http';
+$wpcl_host   = isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^a-zA-Z0-9.\-:]/', '', $_SERVER['HTTP_HOST'] ) : '';
+if ( '' !== $wpcl_path && '' !== $wpcl_host && ! headers_sent() ) {
+	header( 'Location: ' . $wpcl_scheme . '://' . $wpcl_host . $wpcl_path, true, 302 );
+	exit;
+}
+http_response_code( 503 );
+header( 'Retry-After: 120' );
+header( 'Content-Type: text/html; charset=utf-8' );
+echo '<!doctype html><meta charset="utf-8"><title>Please Stand By</title><body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;text-align:center;padding:14% 20px;color:#1d2327"><h1 style="font-size:22px">Please Stand By</h1><p style="color:#646970">This site is being updated. Please check back in a few minutes.</p></body>';
+exit;
+PHP;
 	}
 
 	private function lock_plugin_source() {

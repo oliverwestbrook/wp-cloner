@@ -1085,3 +1085,8 @@ body.wpcl-modal-open {
 	font-size: 13px;
 	color: #7a5c00;
 }
+
+.wpcl-exp-import-form {
+	display: inline-block;
+	margin: 0;
+}

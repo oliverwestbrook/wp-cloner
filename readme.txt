@@ -4,7 +4,7 @@ Tags: migration, clone, backup, export, import
 Requires at least: 5.6
 Tested up to: 6.5
 Requires PHP: 7.2
-Stable tag: 1.0.36
+Stable tag: 1.0.37
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,12 @@ No. `wp-config.php` is deliberately excluded so the destination keeps its own da
 Before an export starts you choose whether to pause the site during the database snapshot (for consistency) or clone live (no downtime), and whether to run in the foreground (keep the browser open) or background (unattended — the browser can be closed, then return to download). Export and import both run in resumable batches. The only network-bound step is the import upload. Excluding large files and raising `upload_max_filesize` / `post_max_size` helps with very large archives.
 
 == Changelog ==
+
+= 1.0.37 =
+* Fixed: an import no longer locks itself out when it replaces the site's Access Key — it continues via its per-job session, so the run finishes instead of stalling.
+* Fixed: while the database is rebuilt, the site shows a maintenance page instead of briefly showing the WordPress install screen.
+* New: the wp-content/uploads/wp-cloner drop-in folder is created on activation, ready for server-to-server imports.
+* New: an Import button on each server-side export opens the import page with that file already selected.
 
 = 1.0.36 =
 * A failed export can be resumed in one click from the failure message, not just started over.

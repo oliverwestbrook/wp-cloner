@@ -3,7 +3,7 @@
 Clone a full WordPress site — files and database — into a portable `.wpcl` archive, then import it onto another site (with automatic, serialization-safe domain rewriting) or back onto the same site as a backup/restore.
 
 - **Author:** [Oliver Westbrook](https://github.com/oliverwestbrook)
-- **Version:** 1.0.36
+- **Version:** 1.0.37
 - **Requires:** WordPress 5.6+, PHP 7.2+
 - **License:** GPLv2 or later
 
@@ -75,6 +75,8 @@ This copies the plugin files into `../output/wp-cloner/` and writes `../output/w
 - The `www`/subdomain rules treat the last two labels as the root domain, so multi-part TLDs (for example `.co.uk`) may warrant a manual check.
 
 ## Changelog
+
+**1.0.37** — Fixed an import locking itself out after replacing the Access Key (it now finishes); the site shows a maintenance page instead of the install screen while the database rebuilds; the `uploads/wp-cloner` drop-in folder is created on activation; server-side exports get an Import button that opens the importer with the file preselected.
 
 **1.0.36** — A failed export can be resumed in one click from the failure message.
 

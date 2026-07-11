@@ -72,6 +72,7 @@ class WPCL_Admin {
 
 		require_once WPCL_DIR . 'includes/class-exporter.php';
 		require_once WPCL_DIR . 'includes/class-inventory.php';
+		WPCL_Plugin::ensure_exports_dir();
 		$exporter     = new WPCL_Exporter();
 		$inventory    = new WPCL_Inventory();
 		$plugins      = $inventory->plugins();
@@ -491,6 +492,8 @@ class WPCL_Admin {
 	private function exports_section_html( $list ) {
 		$inc = ! empty( $list['incomplete'] ) ? $list['incomplete'] : array();
 		$com = ! empty( $list['complete'] ) ? $list['complete'] : array();
+		$token      = (string) get_option( WPCL_OPT_TOKEN );
+		$import_url = plugins_url( 'import.php', WPCL_FILE );
 		$out  = '<div class="wpcl-exports" id="wpcl-exports">';
 		$out .= '<h2>' . esc_html__( 'Exports on this server', 'wp-cloner' ) . '</h2>';
 		if ( empty( $inc ) && empty( $com ) ) {
@@ -530,7 +533,13 @@ class WPCL_Admin {
 			$out .= '<td class="wpcl-size">' . esc_html( size_format( $r['size'], 1 ) ) . '</td>';
 			$out .= '<td>' . esc_html( $this->when( $r['created'] ) ) . '</td>';
 			$out .= '<td class="wpcl-exports-act">';
-			$out .= '<a class="button button-small button-primary" href="' . esc_url( $dl ) . '">' . esc_html__( 'Download', 'wp-cloner' ) . '</a> ';
+			$out .= '<form method="post" action="' . esc_url( $import_url ) . '" target="_blank" rel="noopener" class="wpcl-exp-import-form">';
+			$out .= '<input type="hidden" name="wpcl_action" value="login" />';
+			$out .= '<input type="hidden" name="wpcl_token" value="' . esc_attr( $token ) . '" />';
+			$out .= '<input type="hidden" name="wpcl_preselect" value="' . esc_attr( $r['name'] ) . '" />';
+			$out .= '<button type="submit" class="button button-small button-primary">' . esc_html__( 'Import', 'wp-cloner' ) . '</button>';
+			$out .= '</form> ';
+			$out .= '<a class="button button-small" href="' . esc_url( $dl ) . '">' . esc_html__( 'Download', 'wp-cloner' ) . '</a> ';
 			$out .= '<button type="button" class="button button-small wpcl-exp-delete" data-name="' . esc_attr( $r['name'] ) . '">' . esc_html__( 'Delete', 'wp-cloner' ) . '</button>';
 			$out .= '</td></tr>';
 		}

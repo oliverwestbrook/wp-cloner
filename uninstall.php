@@ -15,6 +15,8 @@ delete_option( 'wpcl_import_token' );
 @unlink( WP_CONTENT_DIR . '/mu-plugins/wp-cloner-lock.php' );
 @unlink( WP_CONTENT_DIR . '/mu-plugins/wp-cloner-freeze.php' );
 @unlink( WP_CONTENT_DIR . '/.wpcl-freeze' );
+@unlink( WP_CONTENT_DIR . '/maintenance.php' );
+@unlink( ABSPATH . '.maintenance' );
 
 $wpcl_uploads = wp_upload_dir();
 $wpcl_dirs    = array(

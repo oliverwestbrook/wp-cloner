@@ -168,6 +168,12 @@ $wpcl_unlocked    = ( $wpcl_stored_token && isset( $_COOKIE['wpcl_access'] ) && 
 $wpcl_login_error = '';
 $wpcl_json_action = in_array( $wpcl_action, array( 'upload', 'serverfile', 'step', 'discard' ), true );
 
+// A browser that started an in-progress import stays authorised by its per-job
+// secret cookie, even after the import overwrites the Access Key in the database.
+if ( ! $wpcl_unlocked && isset( $_COOKIE['wpcl_import'] ) && preg_match( '/^([a-f0-9]{16,})\.([a-f0-9]+)$/', (string) $_COOKIE['wpcl_import'], $wpcl_cm ) ) {
+	$wpcl_unlocked = $wpcl_importer->verify( $wpcl_cm[1], $wpcl_cm[2] );
+}
+
 if ( $wpcl_is_post && ( $wpcl_json_action || ( empty( $_POST ) && empty( $_FILES ) ) ) ) {
 	// Buffer output and convert fatals to JSON so replies stay parseable.
 	ob_start();
@@ -233,7 +239,9 @@ if ( $wpcl_is_post && 'login' === $wpcl_action ) {
 
 if ( $wpcl_is_post && $wpcl_json_action ) {
 
-	if ( ! $wpcl_unlocked ) {
+	// Starting an import needs the Access Key; step/discard then continue with
+	// the per-job secret, since the import replaces the Access Key in the DB.
+	if ( in_array( $wpcl_action, array( 'upload', 'serverfile' ), true ) && ! $wpcl_unlocked ) {
 		wpcl_json( array( 'success' => false, 'message' => 'Your access session has expired. Reload this page and enter your Access Key again.' ), 403 );
 	}
 
@@ -302,10 +310,14 @@ $wpcl_active       = null;
 $wpcl_server_files = array();
 $wpcl_exports_hint = '';
 $wpcl_upload_limit = 0;
+$wpcl_preselect    = '';
 
 if ( $wpcl_unlocked ) {
 	$wpcl_active       = $wpcl_importer->find_active_job();
 	$wpcl_server_files = wpcl_list_server_exports();
+	if ( isset( $_POST['wpcl_preselect'] ) && wpcl_find_server_export( basename( (string) $_POST['wpcl_preselect'] ) ) ) {
+		$wpcl_preselect = basename( (string) $_POST['wpcl_preselect'] );
+	}
 	$wpcl_exports_hint = str_replace( rtrim( str_replace( '\\', '/', ABSPATH ), '/' ) . '/', '', wpcl_uploads_dir() . '/wp-cloner' );
 
 	$wpcl_u     = wpcl_bytes_from_ini( ini_get( 'upload_max_filesize' ) );
@@ -523,6 +535,7 @@ header( 'Content-Type: text/html; charset=utf-8' );
 </div>
 
 <?php if ( $wpcl_unlocked ) : ?>
+<script>window.wpclPreselect = <?php echo json_encode( $wpcl_preselect ); ?>;</script>
 <script>
 (function () {
 	var form = document.getElementById('wpcl-form');
@@ -595,6 +608,15 @@ header( 'Content-Type: text/html; charset=utf-8' );
 		});
 	});
 	renderSource();
+
+	if (window.wpclPreselect) {
+		var preSel = document.getElementById('wpcl_server_file');
+		var preRadio = document.querySelector('input[name="wpcl_source"][value="server"]');
+		if (preSel && preRadio && !preRadio.disabled) {
+			var has = Array.prototype.some.call(preSel.options, function (o) { return o.value === window.wpclPreselect; });
+			if (has) { preRadio.checked = true; preSel.value = window.wpclPreselect; renderSource(); }
+		}
+	}
 
 	function setRing(p) {
 		p = Math.max(0, Math.min(100, Math.round(p)));
