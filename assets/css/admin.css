@@ -1065,8 +1065,8 @@ body.wpcl-modal-open {
 /* -- include-core export option ---------------------------------------- */
 
 .wpcl-core-opt {
-	border: 1px solid #dba617;
-	background: #fff8e5;
+	border: 1px solid #dcdcde;
+	background: #fff;
 	border-radius: 8px;
 	padding: 12px 14px;
 	margin-top: 4px;
@@ -1078,12 +1078,6 @@ body.wpcl-modal-open {
 	gap: 8px;
 	font-weight: 600;
 	cursor: pointer;
-}
-
-.wpcl-core-note {
-	margin: 8px 0 0;
-	font-size: 13px;
-	color: #7a5c00;
 }
 
 .wpcl-exp-import-form {

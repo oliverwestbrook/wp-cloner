@@ -167,8 +167,7 @@ class WPCL_Admin {
 					</div>
 
 					<div class="wpcl-core-opt">
-						<label><input type="checkbox" id="wpcl-include-core" /> <?php esc_html_e( 'Include WordPress core files', 'wp-cloner' ); ?></label>
-						<p class="wpcl-core-note"><?php esc_html_e( 'Core is excluded by default, since the destination keeps its own. Tick this to include WordPress core so the destination is restored to this site’s exact version — useful when the two sites are on different versions. Matching WordPress versions on both sites is recommended.', 'wp-cloner' ); ?></p>
+						<label><input type="checkbox" id="wpcl-include-core" /> <?php esc_html_e( 'Include WordPress core files', 'wp-cloner' ); ?> <span class="dashicons dashicons-info-outline wpcl-tip" tabindex="0" title="<?php esc_attr_e( 'Core is excluded by default, since the destination keeps its own. Tick this to include WordPress core so the destination is restored to this site’s exact version — useful when the two sites are on different versions. Matching WordPress versions on both sites is recommended.', 'wp-cloner' ); ?>"></span></label>
 					</div>
 					<div class="wpcl-modal-foot">
 						<button type="submit" class="button button-primary button-hero"><?php esc_html_e( 'Export site to .wpcl', 'wp-cloner' ); ?></button>

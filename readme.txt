@@ -4,7 +4,7 @@ Tags: migration, clone, backup, export, import
 Requires at least: 5.6
 Tested up to: 6.5
 Requires PHP: 7.2
-Stable tag: 1.0.37
+Stable tag: 1.0.42
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,19 @@ No. `wp-config.php` is deliberately excluded so the destination keeps its own da
 Before an export starts you choose whether to pause the site during the database snapshot (for consistency) or clone live (no downtime), and whether to run in the foreground (keep the browser open) or background (unattended — the browser can be closed, then return to download). Export and import both run in resumable batches. The only network-bound step is the import upload. Excluding large files and raising `upload_max_filesize` / `post_max_size` helps with very large archives.
 
 == Changelog ==
+
+= 1.0.42 =
+* Deselected plugins are now removed from the active-plugins list in the export, so the clone does not throw "plugin file does not exist" errors for plugins that were left out. The live site is not modified.
+* Tidied the "include WordPress core files" option: description moved to a tooltip, neutral styling.
+
+= 1.0.41 =
+* Fixed the real cause of the percent-sign/placeholder-hash corruption: it originates in the EXPORT (wpdb's escaping adds a placeholder hash for literal %), so the .wpcl dump itself was affected. Re-export with this version to produce a clean archive.
+
+= 1.0.40 =
+* Fixed content corruption during domain rewriting: a literal percent sign (e.g. "50%") in a rewritten row could be replaced by an internal WordPress placeholder hash — breaking text, CSS, and serialized settings. Both the row rewrite and the Full Replace table scan now avoid that escaping.
+
+= 1.0.38 =
+* Fixed the site lock/maintenance page sometimes not lifting after an import: the lock is released first, any visit to the import page self-heals a stale lock, and the maintenance responses are marked no-cache so CDNs/browsers can't keep serving them.
 
 = 1.0.37 =
 * Fixed: an import no longer locks itself out when it replaces the site's Access Key — it continues via its per-job session, so the run finishes instead of stalling.

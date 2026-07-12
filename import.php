@@ -306,14 +306,15 @@ if ( $wpcl_is_post && $wpcl_json_action ) {
 }
 
 $wpcl_has_token    = ! empty( $wpcl_stored_token );
-$wpcl_active       = null;
+// Called on every page load: when no import is active it releases a stale lock
+// and clears the maintenance files (import.php itself is maintenance-exempt).
+$wpcl_active       = $wpcl_importer->find_active_job();
 $wpcl_server_files = array();
 $wpcl_exports_hint = '';
 $wpcl_upload_limit = 0;
 $wpcl_preselect    = '';
 
 if ( $wpcl_unlocked ) {
-	$wpcl_active       = $wpcl_importer->find_active_job();
 	$wpcl_server_files = wpcl_list_server_exports();
 	if ( isset( $_POST['wpcl_preselect'] ) && wpcl_find_server_export( basename( (string) $_POST['wpcl_preselect'] ) ) ) {
 		$wpcl_preselect = basename( (string) $_POST['wpcl_preselect'] );

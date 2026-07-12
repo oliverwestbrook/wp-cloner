@@ -3,7 +3,7 @@
 Clone a full WordPress site — files and database — into a portable `.wpcl` archive, then import it onto another site (with automatic, serialization-safe domain rewriting) or back onto the same site as a backup/restore.
 
 - **Author:** [Oliver Westbrook](https://github.com/oliverwestbrook)
-- **Version:** 1.0.37
+- **Version:** 1.0.42
 - **Requires:** WordPress 5.6+, PHP 7.2+
 - **License:** GPLv2 or later
 
@@ -75,6 +75,14 @@ This copies the plugin files into `../output/wp-cloner/` and writes `../output/w
 - The `www`/subdomain rules treat the last two labels as the root domain, so multi-part TLDs (for example `.co.uk`) may warrant a manual check.
 
 ## Changelog
+
+**1.0.42** — Excluded plugins are dropped from the exported `active_plugins` list so the clone doesn't error on missing plugin folders (live site untouched). Core-option description moved to a tooltip.
+
+**1.0.41** — Fixed the root cause of the `%`→placeholder-hash corruption: it comes from the EXPORT (`_real_escape()` also runs `add_placeholder_escape()`), so the `.wpcl` dump itself was corrupted. Escaping now strips the placeholder in export and import. Re-export to get a clean archive.
+
+**1.0.40** — Fixed a `%` in rewritten rows (e.g. "50%", `width:50%`) being replaced by WordPress's internal placeholder hash (broke text, CSS, and serialized settings); the domain-rewrite write and the Full Replace table scan now avoid `prepare()`/`$wpdb->update()`.
+
+**1.0.38** — Fixed the maintenance/lock page occasionally not lifting after import (release-first, self-heal on import-page visit, and no-cache headers so CDNs can't serve a stale maintenance page).
 
 **1.0.37** — Fixed an import locking itself out after replacing the Access Key (it now finishes); the site shows a maintenance page instead of the install screen while the database rebuilds; the `uploads/wp-cloner` drop-in folder is created on activation; server-side exports get an Import button that opens the importer with the file preselected.
 

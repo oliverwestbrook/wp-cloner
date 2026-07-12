@@ -182,6 +182,7 @@ class WPCL_Exporter {
 			'created'          => time(),
 			'secret'           => bin2hex( random_bytes( 16 ) ),
 			'background'       => (bool) $background,
+			'excluded_plugins' => array_values( $excluded_plugins ),
 		);
 		$this->save_state( $dir, $state );
 
@@ -609,7 +610,12 @@ PHP;
 				$state['offset'] = 0;
 				continue;
 			}
+			$is_options = ( $table === $wpdb->options );
 			foreach ( $rows as $row ) {
+				if ( $is_options && ! empty( $state['excluded_plugins'] ) && isset( $row['option_name'] )
+					&& ( 'active_plugins' === $row['option_name'] || 'active_sitewide_plugins' === $row['option_name'] ) ) {
+					$row['option_value'] = $this->filter_active_plugins( $row['option_name'], $row['option_value'], $state['excluded_plugins'] );
+				}
 				$this->write_statement( $handle, $this->build_insert( $table, $row ) );
 			}
 			$state['offset'] += count( $rows );
@@ -747,9 +753,37 @@ PHP;
 		$values  = array();
 		foreach ( $row as $column => $value ) {
 			$columns[] = '`' . str_replace( '`', '', $column ) . '`';
-			$values[]  = ( null === $value ) ? 'NULL' : "'" . $wpdb->_real_escape( $value ) . "'";
+			// _real_escape() also runs add_placeholder_escape(), which turns literal
+			// "%" into wpdb's placeholder hash; strip it back out so "50%" stays "50%".
+			$values[]  = ( null === $value ) ? 'NULL' : "'" . $wpdb->remove_placeholder_escape( $wpdb->_real_escape( $value ) ) . "'";
 		}
 		return 'INSERT INTO `' . $table . '` (' . implode( ', ', $columns ) . ') VALUES (' . implode( ', ', $values ) . ')';
+	}
+
+	// Drop excluded plugins from the active-plugins list so the clone does not
+	// try to load plugins whose folders were left out of the export. The live
+	// site's own option is untouched — only the exported value is rewritten.
+	private function filter_active_plugins( $option_name, $value, array $excluded ) {
+		$list = @unserialize( (string) $value );
+		if ( ! is_array( $list ) ) {
+			return $value;
+		}
+		$sitewide = ( 'active_sitewide_plugins' === $option_name );
+		$skip     = array_flip( $excluded );
+		$out      = array();
+		foreach ( $list as $key => $val ) {
+			$path = $sitewide ? (string) $key : (string) $val;
+			$slug = ( false !== strpos( $path, '/' ) ) ? substr( $path, 0, strpos( $path, '/' ) ) : preg_replace( '/\.php$/', '', $path );
+			if ( isset( $skip[ $slug ] ) ) {
+				continue;
+			}
+			if ( $sitewide ) {
+				$out[ $key ] = $val;
+			} else {
+				$out[] = $val;
+			}
+		}
+		return serialize( $out );
 	}
 
 	private function source_host() {

@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPCL_STANDALONE' ) ) {
 }
 
 if ( ! defined( 'WPCL_VERSION' ) ) {
-	define( 'WPCL_VERSION', '1.0.37' );
+	define( 'WPCL_VERSION', '1.0.42' );
 }
 
 // Bumped when the on-disk .wpcl structure changes in an incompatible way.

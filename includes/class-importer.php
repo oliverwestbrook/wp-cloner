@@ -113,8 +113,8 @@ class WPCL_Importer {
 			'done'     => $done,
 		);
 		if ( $done ) {
-			$res['admin_url'] = $this->resolve_admin_url( $state['target_host'] );
 			$this->release_lock();
+			$res['admin_url'] = $this->resolve_admin_url( $state['target_host'] );
 			$this->cleanup( $dir );
 		}
 		return $res;
@@ -475,7 +475,17 @@ class WPCL_Importer {
 					}
 				}
 				if ( $changes ) {
-					$wpdb->update( $table, $changes, array( $pk => $row[ $pk ] ) );
+					// Escape by hand (not $wpdb->update, which routes through prepare()).
+					// remove_placeholder_escape() undoes the placeholder hash that
+					// _real_escape() adds for literal "%", so "50%" is stored as "50%".
+					$sets = array();
+					foreach ( $changes as $col => $val ) {
+						$sets[] = '`' . str_replace( '`', '', $col ) . "` = '" . $wpdb->remove_placeholder_escape( $wpdb->_real_escape( $val ) ) . "'";
+					}
+					$wpdb->query(
+						"UPDATE `{$safe}` SET " . implode( ', ', $sets )
+						. " WHERE `" . str_replace( '`', '', $pk ) . "` = '" . $wpdb->remove_placeholder_escape( $wpdb->_real_escape( $row[ $pk ] ) ) . "'"
+					);
 				}
 			}
 
@@ -599,8 +609,10 @@ class WPCL_Importer {
 
 	private function drop_prefix_tables() {
 		global $wpdb;
-		$like   = $wpdb->esc_like( $wpdb->prefix ) . '%';
-		$tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) );
+		// Built without prepare(); remove_placeholder_escape() undoes the hash that
+		// _real_escape() would otherwise leave on the % wildcard (matching no tables).
+		$like   = $wpdb->remove_placeholder_escape( $wpdb->_real_escape( $wpdb->esc_like( $wpdb->prefix ) . '%' ) );
+		$tables = $wpdb->get_col( "SHOW TABLES LIKE '{$like}'" );
 		if ( ! $tables ) {
 			return;
 		}
@@ -796,6 +808,10 @@ class WPCL_Importer {
 		return <<<'PHP'
 <?php
 /* WP Cloner: shown while an import rebuilds this site; redirects to the import page. Auto-removed. */
+if ( ! headers_sent() ) {
+	header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
+	header( 'Pragma: no-cache' );
+}
 $wpcl_lock   = WP_CONTENT_DIR . '/wp-cloner-import-tmp/.lock';
 $wpcl_path   = is_readable( $wpcl_lock ) ? trim( (string) file_get_contents( $wpcl_lock ) ) : '';
 $wpcl_scheme = ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) ? 'https' : 'http';
@@ -834,6 +850,8 @@ if ( $wpcl_here === $wpcl_path ) {
 $wpcl_scheme = ( ! empty( $_SERVER['HTTPS'] ) && 'off' !== $_SERVER['HTTPS'] ) ? 'https' : 'http';
 $wpcl_host = isset( $_SERVER['HTTP_HOST'] ) ? preg_replace( '/[^a-zA-Z0-9.\-:]/', '', $_SERVER['HTTP_HOST'] ) : '';
 if ( ! headers_sent() && '' !== $wpcl_host ) {
+	header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
+	header( 'Pragma: no-cache' );
 	header( 'Location: ' . $wpcl_scheme . '://' . $wpcl_host . $wpcl_path, true, 302 );
 }
 exit;
